@@ -1,3 +1,5 @@
+import logging
+
 from flask import Flask, render_template, request
 
 from config import Config, load_settings
@@ -5,19 +7,35 @@ from services.gemini_ai import GeminiServiceError, generate_recommendation
 from services.movie_api import MovieApiError, search_movies
 
 
+logging.basicConfig(level=logging.INFO)
+
 app = Flask(__name__)
 app.config.from_object(Config)
+app.config.update(load_settings(override=False))
 
 
 @app.before_request
 def refresh_runtime_settings():
-    settings = load_settings(override=True)
+    # En produccion no pisamos las env vars de Render con un .env inexistente.
+    settings = load_settings(override=False)
     app.config.update(settings)
 
 
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/health")
+def health():
+    has_tmdb = bool(app.config.get("TMDB_API_KEY"))
+    has_gemini = bool(app.config.get("GEMINI_API_KEY"))
+    return {
+        "status": "ok",
+        "tmdb_configured": has_tmdb,
+        "gemini_configured": has_gemini,
+        "gemini_model": app.config.get("GEMINI_MODEL"),
+    }
 
 
 @app.post("/recommend")

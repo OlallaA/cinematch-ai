@@ -1,5 +1,10 @@
+import logging
+
 import requests
 from flask import current_app
+
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiServiceError(Exception):
@@ -7,9 +12,11 @@ class GeminiServiceError(Exception):
 
 
 def generate_recommendation(user_preference, movies):
-    api_key = current_app.config["GEMINI_API_KEY"]
+    api_key = (current_app.config.get("GEMINI_API_KEY") or "").strip()
     if not api_key:
-        raise GeminiServiceError("Falta configurar GEMINI_API_KEY en las variables de entorno.")
+        raise GeminiServiceError(
+            "Falta configurar GEMINI_API_KEY en las variables de entorno de Render."
+        )
 
     prompt = _build_prompt(user_preference, movies)
     payload = {
@@ -35,14 +42,15 @@ def generate_recommendation(user_preference, movies):
                 raise GeminiServiceError("Gemini devolvio una respuesta vacia.")
             return text
         except GeminiServiceError as error:
+            logger.warning("Gemini failed with model %s: %s", model, error)
             last_error = error
 
     raise last_error or GeminiServiceError("Gemini no ha respondido correctamente.")
 
 
 def _candidate_models():
-    configured_model = current_app.config["GEMINI_MODEL"]
-    models = [configured_model, *current_app.config["GEMINI_FALLBACK_MODELS"]]
+    configured_model = current_app.config.get("GEMINI_MODEL") or "gemini-flash-lite-latest"
+    models = [configured_model, *current_app.config.get("GEMINI_FALLBACK_MODELS", [])]
     return list(dict.fromkeys(model for model in models if model))
 
 
@@ -52,8 +60,18 @@ def _request_gemini(model, api_key, payload):
         "Content-Type": "application/json",
         "x-goog-api-key": api_key,
     }
+
     try:
-        response = requests.post(url, headers=headers, json=payload, timeout=20)
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+        # Algunos entornos aceptan mejor la key por query param.
+        if response.status_code in {400, 401, 403}:
+            response = requests.post(
+                url,
+                params={"key": api_key},
+                headers={"Content-Type": "application/json"},
+                json=payload,
+                timeout=30,
+            )
         response.raise_for_status()
         return response
     except requests.RequestException as error:
@@ -72,19 +90,26 @@ def _extract_text(data):
 def _build_error_message(error, model):
     response = getattr(error, "response", None)
     if response is None:
-        return "No se pudo conectar con Gemini."
+        return "No se pudo conectar con Gemini desde el servidor."
 
     api_message = _extract_api_error_message(response)
     detail = f" Detalle: {api_message}" if api_message else ""
 
     if response.status_code == 429:
-        return f"Gemini ha rechazado la peticion por limite de cuota o plan gratuito no disponible para {model}.{detail}"
+        return (
+            f"Gemini ha rechazado la peticion por limite de cuota para {model}.{detail}"
+        )
 
-    if response.status_code == 400:
-        return f"Gemini ha rechazado la peticion usando {model}.{detail}"
+    if response.status_code in {400, 401}:
+        return (
+            f"Gemini ha rechazado la clave o el modelo {model}.{detail} "
+            "Revisa GEMINI_API_KEY en Render."
+        )
 
     if response.status_code == 403:
-        return f"La clave de Gemini no tiene permisos para usar este servicio.{detail}"
+        return (
+            f"La clave de Gemini no tiene permisos para usar este servicio.{detail}"
+        )
 
     if response.status_code == 404:
         return f"El modelo de Gemini {model} no esta disponible.{detail}"
