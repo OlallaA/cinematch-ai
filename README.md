@@ -119,5 +119,28 @@ La aplicacion usa una arquitectura ligera:
 - Lista de favoritos por usuario.
 - Boton `Sorprendeme` basado en un favorito aleatorio + IA.
 
-Las propuestas futuras estan documentadas en `.docs/todos/`.
+## Roadmap
+
+### V2 — Mejorar experiencia de usuario
+- [ ] Diseño responsive pulido
+- [ ] Animaciones y transiciones suaves
+- [ ] Indicador de carga mientras busca
+- [ ] Mensajes de error más claros
+- [ ] Paginación de resultados cuando hay muchas películas
+- [ ] Confirmación visual al añadir/quitar favoritos (hecho con AJAX)
+- [ ] Alternar modo oscuro / claro
+- [ ] Skeleton loading en la recomendación IA
+- [ ] Ordenar favoritos por fecha de guardado
+- [ ] Buscar dentro de favoritos
+
+### V3 — Mejores sugerencias IA
+- [ ] Buscar por género (ej: "acción de los 90")
+- [ ] Buscar por emoción / estado de ánimo (ej: "alegre", "intensa")
+- [ ] Búsqueda por "qué te gustó de la película" (ej: "me gustó el giro final")
+- [ ] Búsqueda por actores / director
+- [ ] Búsqueda por sensación / atmósfera
+- [ ] Búsqueda combinada (ej: "ciencia ficción con actores españoles que te haga pensar")
+- [ ] La IA llama a TMDB por sí misma en lugar de endpoints fijos
+- [ ] Historial de búsquedas del usuario para contextualizar
+- [ ] Recomendaciones basadas en combinación de varios favoritos
 
