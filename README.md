@@ -23,6 +23,7 @@ copy .env.example .env
 Edita `.env` y configura:
 
 ```text
+SECRET_KEY=...
 TMDB_API_KEY=...
 GROQ_API_KEY=...
 GEMINI_API_KEY=...
@@ -39,6 +40,8 @@ Abre `http://127.0.0.1:5000`.
 
 ## Variables de entorno
 
+- `SECRET_KEY`: clave secreta de Flask para sesiones.
+- `DATABASE_PATH`: ruta del SQLite local. Por defecto `data/cinematch.db`.
 - `TMDB_API_KEY`: clave de la API de TMDB.
 - `AI_PROVIDER`: `auto`, `groq` o `gemini`.
 - `GROQ_API_KEY`: clave de Groq. Recomendada para Render.
@@ -70,12 +73,15 @@ Eso no es un fallo de tu codigo: Google bloquea el uso de la API segun la ubicac
    - **Start Command:** `gunicorn app:app --bind 0.0.0.0:$PORT`
    - **Instance type:** Free
 6. En **Environment** anade:
+   - `SECRET_KEY` (una cadena larga aleatoria)
    - `TMDB_API_KEY`
    - `GROQ_API_KEY`
    - `AI_PROVIDER=auto`
    - `GROQ_MODEL=llama-3.1-8b-instant`
    - `FLASK_DEBUG=False`
    - opcional: `GEMINI_API_KEY`
+
+Nota: en el plan free de Render el disco es efimero, asi que la base SQLite de usuarios/favoritos puede reiniciarse en redespliegues.
 7. Despliega y abre la URL publica que te da Render.
 
 Para seguir haciendo cambios:
@@ -88,6 +94,7 @@ Para seguir haciendo cambios:
 La aplicacion usa una arquitectura ligera:
 
 - `app.py`: rutas Flask y coordinacion del flujo.
+- `services/db.py`: usuarios y favoritos con SQLite.
 - `services/movie_api.py`: consumo de TMDB.
 - `services/ai_recommender.py`: selecciona proveedor de IA.
 - `services/groq_ai.py`: generacion con Groq.
@@ -106,10 +113,11 @@ La aplicacion usa una arquitectura ligera:
 4. `ai_recommender.py` llama a Groq o Gemini con un prompt corto.
 5. La IA recomienda una de las peliculas encontradas.
 
-## Roadmap
+## Funciones de cuenta
 
-- Login y usuarios.
-- Lista de peliculas favoritas.
-- Boton de recomendacion aleatoria basada en los favoritos del usuario.
+- Registro e inicio de sesion.
+- Lista de favoritos por usuario.
+- Boton `Sorprendeme` basado en un favorito aleatorio + IA.
 
 Las propuestas futuras estan documentadas en `.docs/todos/`.
+

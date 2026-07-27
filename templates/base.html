@@ -8,7 +8,41 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{{ url_for('index') }}">CineMatch AI</a>
+            <nav class="nav-actions">
+                <a href="{{ url_for('index') }}">Buscar</a>
+                {% if current_user %}
+                    <a href="{{ url_for('favorites') }}">Favoritos</a>
+                    <form method="post" action="{{ url_for('surprise') }}" class="inline-form">
+                        <button type="submit" class="btn btn-accent btn-sm">Sorprendeme</button>
+                    </form>
+                    <span class="user-chip">{{ current_user['username'] }}</span>
+                    <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+                        <button type="submit" class="btn btn-ghost btn-sm">Salir</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Entrar</a>
+                    <a class="btn btn-accent btn-sm" href="{{ url_for('register') }}">Crear cuenta</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
     <main class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'info' }}" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
         {% block content %}{% endblock %}
     </main>
 </body>

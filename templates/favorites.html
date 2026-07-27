@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}CineMatch AI - Favoritos{% endblock %}
+
+{% block content %}
+<section class="results-header">
+    <p class="eyebrow">Tu lista</p>
+    <h1>Favoritos</h1>
+    <p class="lead">
+        Guarda peliculas y usa <strong>Sorprendeme</strong> para recibir una recomendacion basada en tu gusto.
+    </p>
+    <div class="action-row">
+        <a class="btn btn-ghost" href="{{ url_for('index') }}">Buscar mas</a>
+        {% if movies %}
+            <form method="post" action="{{ url_for('surprise') }}">
+                <button class="btn btn-primary" type="submit">Sorprendeme</button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+
+{% if not movies %}
+    <section class="recommendation-card">
+        <p class="ai-text">
+            Todavia no tienes favoritos. Busca peliculas y pulsa el corazon para guardarlas.
+        </p>
+    </section>
+{% else %}
+    <section class="movie-grid" aria-label="Peliculas favoritas">
+        {% for movie in movies %}
+            <article class="movie-card">
+                {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" alt="Poster de {{ movie.title }}">
+                {% else %}
+                    <div class="poster-placeholder">Sin poster</div>
+                {% endif %}
+                <div class="movie-content">
+                    <div class="movie-title-row">
+                        <h2>{{ movie.title }}</h2>
+                        <form method="post" action="{{ url_for('favorites_remove') }}">
+                            <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
+                            <button class="icon-btn is-active" type="submit" title="Quitar de favoritos">♥</button>
+                        </form>
+                    </div>
+                    <p class="movie-meta">{{ movie.year }} | {{ movie.rating }}/10</p>
+                    <p>{{ movie.overview }}</p>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}

@@ -20,8 +20,15 @@ def load_settings(override=False):
     if ENV_PATH.exists():
         load_dotenv(ENV_PATH, override=override)
 
+    secret_key = _clean_secret(os.getenv("SECRET_KEY", "")) or "dev-only-change-me"
+    database_path = _clean_secret(os.getenv("DATABASE_PATH", ""))
+    if not database_path:
+        database_path = str(BASE_DIR / "data" / "cinematch.db")
+
     return {
         "DEBUG": os.getenv("FLASK_DEBUG", "False").lower() == "true",
+        "SECRET_KEY": secret_key,
+        "DATABASE_PATH": database_path,
         "TMDB_API_KEY": _clean_secret(os.getenv("TMDB_API_KEY", "")),
         "AI_PROVIDER": _clean_secret(os.getenv("AI_PROVIDER", "auto")) or "auto",
         "GEMINI_API_KEY": _clean_secret(os.getenv("GEMINI_API_KEY", "")),
@@ -43,6 +50,8 @@ def load_settings(override=False):
 
 class Config:
     DEBUG = False
+    SECRET_KEY = "dev"
+    DATABASE_PATH = str(BASE_DIR / "data" / "cinematch.db")
     TMDB_API_KEY = ""
     AI_PROVIDER = "auto"
     GEMINI_API_KEY = ""

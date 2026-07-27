@@ -5,13 +5,25 @@
 {% block content %}
 <section class="results-header">
     <a href="{{ url_for('index') }}" class="back-link">Nueva busqueda</a>
-    <p class="eyebrow">Tu busqueda</p>
+    <p class="eyebrow">{% if mode == 'surprise' %}Modo sorpresa{% else %}Tu busqueda{% endif %}</p>
     <h1>{{ preference }}</h1>
+    {% if mode == 'surprise' and seed_movie %}
+        <p class="lead">Partiendo de tu favorito: <strong>{{ seed_movie.title }}</strong></p>
+    {% endif %}
 </section>
 
 <section class="recommendation-card">
     <p class="eyebrow">Recomendacion de {{ ai_provider_label or "IA" }}</p>
     <div class="ai-text">{{ ai_recommendation }}</div>
+</section>
+
+<section class="section-title-row">
+    <h2>Peliculas encontradas</h2>
+    {% if current_user %}
+        <p class="helper-text">Pulsa el corazon para guardar favoritos.</p>
+    {% else %}
+        <p class="helper-text"><a href="{{ url_for('login') }}">Entra</a> para guardar favoritos.</p>
+    {% endif %}
 </section>
 
 <section class="movie-grid" aria-label="Peliculas encontradas">
@@ -23,7 +35,27 @@
                 <div class="poster-placeholder">Sin poster</div>
             {% endif %}
             <div class="movie-content">
-                <h2>{{ movie.title }}</h2>
+                <div class="movie-title-row">
+                    <h2>{{ movie.title }}</h2>
+                    {% if current_user and movie.tmdb_id %}
+                        {% if movie.tmdb_id in favorite_ids %}
+                            <form method="post" action="{{ url_for('favorites_remove') }}">
+                                <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
+                                <button class="icon-btn is-active" type="submit" title="Quitar de favoritos">♥</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ url_for('favorites_add') }}">
+                                <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
+                                <input type="hidden" name="title" value="{{ movie.title }}">
+                                <input type="hidden" name="year" value="{{ movie.year }}">
+                                <input type="hidden" name="overview" value="{{ movie.overview }}">
+                                <input type="hidden" name="rating" value="{{ movie.rating }}">
+                                <input type="hidden" name="poster_url" value="{{ movie.poster_url or '' }}">
+                                <button class="icon-btn" type="submit" title="Anadir a favoritos">♡</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
                 <p class="movie-meta">{{ movie.year }} | {{ movie.rating }}/10</p>
                 <p>{{ movie.overview }}</p>
             </div>

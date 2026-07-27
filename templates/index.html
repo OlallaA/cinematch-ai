@@ -4,11 +4,11 @@
 
 {% block content %}
 <section class="hero-card">
-    <p class="eyebrow">Python + Flask + TMDB + Gemini</p>
+    <p class="eyebrow">Python + Flask + TMDB + IA</p>
     <h1>Encuentra una pelicula con ayuda de IA</h1>
     <p class="lead">
-        Escribe que te apetece ver y CineMatch AI buscara opciones reales en TMDB.
-        Despues Gemini elegira una recomendacion razonada.
+        Escribe un genero, un titulo o una idea. CineMatch busca opciones reales en TMDB
+        y la IA te recomienda la mejor.
     </p>
 
     {% if error %}
@@ -22,9 +22,32 @@
             name="preference"
             class="form-control"
             rows="4"
-            placeholder="Ejemplo: ciencia ficcion con misterio, algo divertido para ver en familia..."
+            placeholder="Ejemplos: fantasia, terror, parecida a spiderman, comedia romantica..."
             required>{{ preference or "" }}</textarea>
-        <button class="btn btn-primary btn-lg" type="submit">Buscar recomendacion</button>
+        <div class="action-row">
+            <button class="btn btn-primary btn-lg" type="submit">Buscar recomendacion</button>
+            {% if current_user %}
+                <button class="btn btn-ghost btn-lg" form="surprise-form" type="submit">Sorprendeme</button>
+            {% endif %}
+        </div>
     </form>
+
+    {% if current_user %}
+        <form id="surprise-form" method="post" action="{{ url_for('surprise') }}"></form>
+        <p class="helper-text">
+            Tip: guarda favoritos y usa <strong>Sorprendeme</strong> para una recomendacion basada en tu gusto.
+        </p>
+    {% else %}
+        <p class="helper-text">
+            <a href="{{ url_for('register') }}">Crea una cuenta</a> para guardar favoritos y pedir recomendaciones personalizadas.
+        </p>
+    {% endif %}
+
+    <div class="chip-row" aria-label="Ideas rapidas">
+        <span class="chip">fantasia</span>
+        <span class="chip">ciencia ficcion</span>
+        <span class="chip">parecida a inception</span>
+        <span class="chip">comedia</span>
+    </div>
 </section>
 {% endblock %}

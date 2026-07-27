@@ -247,9 +247,17 @@ def _normalize_movie(movie):
     overview = movie.get("overview") or "Sin sinopsis disponible."
 
     return {
+        "tmdb_id": movie.get("id"),
         "title": movie.get("title") or "Titulo desconocido",
         "year": year,
         "overview": overview,
         "rating": round(movie.get("vote_average") or 0, 1),
         "poster_url": poster_url,
     }
+
+
+def get_recommendations_for_movie(movie_id, limit=12):
+    api_key = current_app.config["TMDB_API_KEY"]
+    if not api_key:
+        raise MovieApiError("Falta configurar TMDB_API_KEY en las variables de entorno.")
+    return _get_recommendations(movie_id, api_key, limit)
