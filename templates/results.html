@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}CineMatch AI - Resultado{% endblock %}
+
+{% block content %}
+<section class="results-header">
+    <a href="{{ url_for('index') }}" class="back-link">Nueva busqueda</a>
+    <p class="eyebrow">Tu busqueda</p>
+    <h1>{{ preference }}</h1>
+</section>
+
+<section class="recommendation-card">
+    <p class="eyebrow">Recomendacion de Gemini</p>
+    <div class="ai-text">{{ ai_recommendation }}</div>
+</section>
+
+<section class="movie-grid" aria-label="Peliculas encontradas">
+    {% for movie in movies %}
+        <article class="movie-card">
+            {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="Poster de {{ movie.title }}">
+            {% else %}
+                <div class="poster-placeholder">Sin poster</div>
+            {% endif %}
+            <div class="movie-content">
+                <h2>{{ movie.title }}</h2>
+                <p class="movie-meta">{{ movie.year }} | {{ movie.rating }}/10</p>
+                <p>{{ movie.overview }}</p>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}
