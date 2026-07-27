@@ -23,6 +23,7 @@ def load_settings(override=False):
     return {
         "DEBUG": os.getenv("FLASK_DEBUG", "False").lower() == "true",
         "TMDB_API_KEY": _clean_secret(os.getenv("TMDB_API_KEY", "")),
+        "AI_PROVIDER": _clean_secret(os.getenv("AI_PROVIDER", "auto")) or "auto",
         "GEMINI_API_KEY": _clean_secret(os.getenv("GEMINI_API_KEY", "")),
         "GEMINI_MODEL": _clean_secret(os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest"))
         or "gemini-flash-lite-latest",
@@ -32,6 +33,9 @@ def load_settings(override=False):
             "gemini-3.5-flash-lite",
             "gemini-2.0-flash",
         ],
+        "GROQ_API_KEY": _clean_secret(os.getenv("GROQ_API_KEY", "")),
+        "GROQ_MODEL": _clean_secret(os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"))
+        or "llama-3.1-8b-instant",
         "TMDB_BASE_URL": "https://api.themoviedb.org/3",
         "TMDB_IMAGE_BASE_URL": "https://image.tmdb.org/t/p/w342",
     }
@@ -40,6 +44,7 @@ def load_settings(override=False):
 class Config:
     DEBUG = False
     TMDB_API_KEY = ""
+    AI_PROVIDER = "auto"
     GEMINI_API_KEY = ""
     GEMINI_MODEL = "gemini-flash-lite-latest"
     GEMINI_FALLBACK_MODELS = [
@@ -48,6 +53,8 @@ class Config:
         "gemini-3.5-flash-lite",
         "gemini-2.0-flash",
     ]
+    GROQ_API_KEY = ""
+    GROQ_MODEL = "llama-3.1-8b-instant"
     TMDB_BASE_URL = "https://api.themoviedb.org/3"
     TMDB_IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w342"
 

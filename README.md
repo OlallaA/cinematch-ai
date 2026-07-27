@@ -1,13 +1,14 @@
 # CineMatch AI
 
-Aplicacion web en Python que consume la API de TMDB y usa Google Gemini para recomendar una pelicula segun las preferencias del usuario.
+Aplicacion web en Python que consume la API de TMDB y usa IA para recomendar una pelicula segun las preferencias del usuario.
 
 ## Stack
 
 - Python
 - Flask
 - TMDB API
-- Google Gemini API mediante REST
+- Groq API (recomendada en Render)
+- Google Gemini API (funciona bien en local)
 - Render para despliegue
 
 ## Instalacion local
@@ -23,7 +24,9 @@ Edita `.env` y configura:
 
 ```text
 TMDB_API_KEY=...
+GROQ_API_KEY=...
 GEMINI_API_KEY=...
+AI_PROVIDER=auto
 ```
 
 Ejecuta la aplicacion:
@@ -37,11 +40,24 @@ Abre `http://127.0.0.1:5000`.
 ## Variables de entorno
 
 - `TMDB_API_KEY`: clave de la API de TMDB.
+- `AI_PROVIDER`: `auto`, `groq` o `gemini`.
+- `GROQ_API_KEY`: clave de Groq. Recomendada para Render.
+- `GROQ_MODEL`: modelo de Groq. Por defecto `llama-3.1-8b-instant`.
 - `GEMINI_API_KEY`: clave de Google Gemini.
 - `GEMINI_MODEL`: modelo de Gemini. Por defecto `gemini-flash-lite-latest`.
 - `FLASK_DEBUG`: `True` solo en local.
 
-Si el modelo configurado falla, la app prueba automaticamente modelos ligeros alternativos definidos en `config.py`.
+Con `AI_PROVIDER=auto`, la app prioriza Groq si hay clave y, si no, usa Gemini.
+
+## Por que Groq en Render
+
+Gemini puede devolver este error en servidores cloud:
+
+```text
+User location is not supported for the API use.
+```
+
+Eso no es un fallo de tu codigo: Google bloquea el uso de la API segun la ubicacion del servidor. Groq suele funcionar bien desde Render y tiene capa gratuita.
 
 ## Despliegue en Render
 
@@ -55,9 +71,11 @@ Si el modelo configurado falla, la app prueba automaticamente modelos ligeros al
    - **Instance type:** Free
 6. En **Environment** anade:
    - `TMDB_API_KEY`
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL=gemini-flash-lite-latest`
+   - `GROQ_API_KEY`
+   - `AI_PROVIDER=auto`
+   - `GROQ_MODEL=llama-3.1-8b-instant`
    - `FLASK_DEBUG=False`
+   - opcional: `GEMINI_API_KEY`
 7. Despliega y abre la URL publica que te da Render.
 
 Para seguir haciendo cambios:
@@ -71,7 +89,9 @@ La aplicacion usa una arquitectura ligera:
 
 - `app.py`: rutas Flask y coordinacion del flujo.
 - `services/movie_api.py`: consumo de TMDB.
-- `services/gemini_ai.py`: generacion de recomendacion con Gemini.
+- `services/ai_recommender.py`: selecciona proveedor de IA.
+- `services/groq_ai.py`: generacion con Groq.
+- `services/gemini_ai.py`: generacion con Gemini.
 - `templates/`: interfaz HTML.
 - `static/`: estilos.
 
@@ -83,8 +103,8 @@ La aplicacion usa una arquitectura ligera:
    - `parecida a X` usa recomendaciones de TMDB.
    - generos como `fantasia`, `terror` o `comedia` usan `/discover/movie`.
    - en el resto de casos usa busqueda por texto.
-4. `gemini_ai.py` crea un prompt corto y llama a Gemini por HTTP.
-5. Gemini recomienda una de las peliculas encontradas.
+4. `ai_recommender.py` llama a Groq o Gemini con un prompt corto.
+5. La IA recomienda una de las peliculas encontradas.
 
 ## Roadmap
 

@@ -11,14 +11,14 @@ class GeminiServiceError(Exception):
     pass
 
 
-def generate_recommendation(user_preference, movies):
+def generate_recommendation(user_preference, movies, prompt=None):
     api_key = (current_app.config.get("GEMINI_API_KEY") or "").strip()
     if not api_key:
         raise GeminiServiceError(
             "Falta configurar GEMINI_API_KEY en las variables de entorno de Render."
         )
 
-    prompt = _build_prompt(user_preference, movies)
+    prompt = prompt or build_prompt(user_preference, movies)
     payload = {
         "contents": [
             {
@@ -126,7 +126,7 @@ def _extract_api_error_message(response):
     return data.get("error", {}).get("message", "")[:300]
 
 
-def _build_prompt(user_preference, movies):
+def build_prompt(user_preference, movies):
     movie_lines = []
     for index, movie in enumerate(movies, start=1):
         overview = _shorten_text(movie["overview"], 140)

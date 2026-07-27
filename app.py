@@ -3,7 +3,7 @@ import logging
 from flask import Flask, render_template, request
 
 from config import Config, load_settings
-from services.gemini_ai import GeminiServiceError, generate_recommendation
+from services.ai_recommender import AIServiceError, generate_recommendation
 from services.movie_api import MovieApiError, search_movies
 
 
@@ -30,11 +30,15 @@ def index():
 def health():
     has_tmdb = bool(app.config.get("TMDB_API_KEY"))
     has_gemini = bool(app.config.get("GEMINI_API_KEY"))
+    has_groq = bool(app.config.get("GROQ_API_KEY"))
     return {
         "status": "ok",
         "tmdb_configured": has_tmdb,
         "gemini_configured": has_gemini,
+        "groq_configured": has_groq,
+        "ai_provider": app.config.get("AI_PROVIDER"),
         "gemini_model": app.config.get("GEMINI_MODEL"),
+        "groq_model": app.config.get("GROQ_MODEL"),
     }
 
 
@@ -60,9 +64,13 @@ def recommend():
             preference=user_preference,
         )
 
+    ai_provider_label = "IA"
     try:
-        ai_recommendation = generate_recommendation(user_preference, movies[:5])
-    except GeminiServiceError as error:
+        ai_recommendation, ai_provider_label = generate_recommendation(
+            user_preference,
+            movies[:5],
+        )
+    except AIServiceError as error:
         ai_recommendation = (
             "No se pudo generar la recomendacion con IA ahora mismo. "
             f"Motivo: {error}"
@@ -73,6 +81,7 @@ def recommend():
         preference=user_preference,
         movies=movies,
         ai_recommendation=ai_recommendation,
+        ai_provider_label=ai_provider_label,
     )
 
 
