@@ -38,22 +38,20 @@
                 <div class="movie-title-row">
                     <h2>{{ movie.title }}</h2>
                     {% if current_user and movie.tmdb_id %}
-                        {% if movie.tmdb_id in favorite_ids %}
-                            <form method="post" action="{{ url_for('favorites_remove') }}">
-                                <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
-                                <button class="icon-btn is-active" type="submit" title="Quitar de favoritos">♥</button>
-                            </form>
-                        {% else %}
-                            <form method="post" action="{{ url_for('favorites_add') }}">
-                                <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
-                                <input type="hidden" name="title" value="{{ movie.title }}">
-                                <input type="hidden" name="year" value="{{ movie.year }}">
-                                <input type="hidden" name="overview" value="{{ movie.overview }}">
-                                <input type="hidden" name="rating" value="{{ movie.rating }}">
-                                <input type="hidden" name="poster_url" value="{{ movie.poster_url or '' }}">
-                                <button class="icon-btn" type="submit" title="Anadir a favoritos">♡</button>
-                            </form>
-                        {% endif %}
+                        <form method="post"
+                              action="{{ url_for('favorites_remove' if movie.tmdb_id in favorite_ids else 'favorites_add') }}">
+                            <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
+                            <input type="hidden" name="title" value="{{ movie.title }}">
+                            <input type="hidden" name="year" value="{{ movie.year }}">
+                            <input type="hidden" name="overview" value="{{ movie.overview }}">
+                            <input type="hidden" name="rating" value="{{ movie.rating }}">
+                            <input type="hidden" name="poster_url" value="{{ movie.poster_url or '' }}">
+                            <button class="icon-btn js-fav-toggle{% if movie.tmdb_id in favorite_ids %} is-active{% endif %}"
+                                    type="submit"
+                                    title="{% if movie.tmdb_id in favorite_ids %}Quitar de favoritos{% else %}Anadir a favoritos{% endif %}">
+                                {% if movie.tmdb_id in favorite_ids %}♥{% else %}♡{% endif %}
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
                 <p class="movie-meta">{{ movie.year }} | {{ movie.rating }}/10</p>

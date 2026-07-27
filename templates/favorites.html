@@ -37,9 +37,9 @@
                 <div class="movie-content">
                     <div class="movie-title-row">
                         <h2>{{ movie.title }}</h2>
-                        <form method="post" action="{{ url_for('favorites_remove') }}">
+                        <form method="post" action="{{ url_for('favorites_remove') }}" class="js-fav-card">
                             <input type="hidden" name="tmdb_id" value="{{ movie.tmdb_id }}">
-                            <button class="icon-btn is-active" type="submit" title="Quitar de favoritos">♥</button>
+                            <button class="icon-btn is-active js-fav-toggle" type="submit" title="Quitar de favoritos">♥</button>
                         </form>
                     </div>
                     <p class="movie-meta">{{ movie.year }} | {{ movie.rating }}/10</p>

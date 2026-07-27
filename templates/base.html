@@ -46,4 +46,39 @@
         {% block content %}{% endblock %}
     </main>
 </body>
+<script>
+document.addEventListener("click", function (event) {
+    var button = event.target.closest(".js-fav-toggle");
+    if (!button) return;
+    event.preventDefault();
+
+    var form = button.closest("form");
+    if (!form) return;
+
+    var isRemove = form.action.indexOf("remove") !== -1;
+    var tmdbId = form.querySelector("[name=tmdb_id]").value;
+
+    fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        redirect: "manual",
+    }).then(function () {
+        if (button.closest(".js-fav-card")) {
+            var card = button.closest(".movie-card");
+            if (card) card.remove();
+            return;
+        }
+
+        var newAction = isRemove
+            ? form.action.replace("remove", "add")
+            : form.action.replace("add", "remove");
+
+        form.action = newAction;
+        button.classList.toggle("is-active");
+        button.title = isRemove ? "Anadir a favoritos" : "Quitar de favoritos";
+        button.textContent = isRemove ? "♡" : "♥";
+    });
+});
+</script>
 </html>
